@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
 import "./globals.css";
 
 const instrumentSerif = Instrument_Serif({
@@ -75,7 +77,9 @@ export default function RootLayout({
       className={`${instrumentSerif.variable} ${plusJakartaSans.variable}`}
     >
       <body className="min-h-screen bg-[#071426] font-sans text-[#F8F9FA] antialiased">
+        <Navbar />
         {children}
+        <Footer />
       </body>
     </html>
   );
