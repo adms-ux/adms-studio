@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
-  ArrowRight,
+  ArrowUpRight,
   CheckCircle2,
   AlertCircle,
   Loader2,
@@ -139,17 +139,22 @@ export function CotizarForm() {
           solicitud y te responderemos directamente por correo electrónico con
           los siguientes pasos.
         </p>
-        <div className="mt-8 flex flex-wrap items-center gap-4">
+        <div className="mt-8 flex flex-wrap items-center gap-6">
           <button
             type="button"
             onClick={() => setStatus("idle")}
-            className="inline-flex items-center gap-2 rounded-full bg-[#071426] px-6 py-3 text-sm font-semibold text-[#F8F9FA] transition-colors hover:bg-[#D4A438] hover:text-[#071426]"
+            className="inline-flex items-center justify-center gap-3 rounded-[2px] border border-[#071426] bg-[#071426] px-7 py-3.5 text-[11px] font-medium uppercase tracking-[0.18em] text-[#F8F9FA] transition-colors duration-200 hover:border-[#D4A438]/70 hover:bg-[#102442] sm:text-xs"
           >
             <span>Enviar otra consulta</span>
+            <ArrowUpRight
+              className="h-3.5 w-3.5 shrink-0"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
           </button>
           <Link
             href="/"
-            className="text-sm font-medium text-[#0E1520] underline decoration-[#D4A438] underline-offset-4"
+            className="text-xs font-medium uppercase tracking-[0.16em] text-[#0E1520] underline decoration-[#D4A438] underline-offset-4"
           >
             Volver al inicio
           </Link>
@@ -164,14 +169,14 @@ export function CotizarForm() {
         <div
           role="tablist"
           aria-label="Modalidad de cotización"
-          className="inline-flex rounded-full border border-[#0E1520]/12 bg-white p-1.5 shadow-[0_1px_2px_rgba(7,20,38,0.04)]"
+          className="inline-flex rounded-[2px] border border-[#0E1520]/15 bg-white p-1 shadow-[0_1px_2px_rgba(7,20,38,0.04)]"
         >
           <button
             type="button"
             role="tab"
             aria-selected={modalidad === "rapida"}
             onClick={() => setModalidad("rapida")}
-            className={`rounded-full px-5 py-2.5 text-sm font-semibold transition-colors ${
+            className={`rounded-[2px] px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors sm:text-xs ${
               modalidad === "rapida"
                 ? "bg-[#071426] text-[#F8F9FA]"
                 : "text-[#4B5563] hover:text-[#0E1520]"
@@ -184,7 +189,7 @@ export function CotizarForm() {
             role="tab"
             aria-selected={modalidad === "ampliado"}
             onClick={() => setModalidad("ampliado")}
-            className={`rounded-full px-5 py-2.5 text-sm font-semibold transition-colors ${
+            className={`rounded-[2px] px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors sm:text-xs ${
               modalidad === "ampliado"
                 ? "bg-[#071426] text-[#F8F9FA]"
                 : "text-[#4B5563] hover:text-[#0E1520]"
@@ -445,12 +450,12 @@ export function CotizarForm() {
             <button
               type="submit"
               disabled={status === "submitting"}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#D4A438] px-7 py-4 text-sm font-semibold text-[#071426] shadow-[0_8px_24px_rgba(7,20,38,0.12)] transition-all duration-200 hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-65 sm:w-auto sm:text-base"
+              className="inline-flex w-full items-center justify-center gap-3 rounded-[2px] border border-[#071426] bg-[#071426] px-8 py-4 text-[11px] font-medium uppercase tracking-[0.18em] text-[#F8F9FA] transition-colors duration-200 hover:border-[#D4A438]/70 hover:bg-[#102442] disabled:cursor-not-allowed disabled:opacity-65 sm:w-auto sm:text-xs"
             >
               {status === "submitting" ? (
                 <>
                   <Loader2
-                    className="h-4 w-4 animate-spin"
+                    className="h-3.5 w-3.5 animate-spin"
                     aria-hidden="true"
                   />
                   <span>Enviando solicitud...</span>
@@ -458,7 +463,11 @@ export function CotizarForm() {
               ) : (
                 <>
                   <span>Enviar solicitud de cotización</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 shrink-0"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                 </>
               )}
             </button>

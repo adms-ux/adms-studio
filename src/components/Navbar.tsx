@@ -97,14 +97,18 @@ export function Navbar() {
 
             <Link
               href="/cotizar"
-              className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-semibold tracking-wide transition-all duration-200 ${
+              className={`inline-flex items-center gap-2 rounded-[2px] border px-4 py-2 text-[11px] font-medium uppercase tracking-[0.18em] transition-colors duration-200 ${
                 pathname === "/cotizar"
-                  ? "bg-[#D4A438] text-[#071426] shadow-[0_0_24px_rgba(212,164,56,0.28)]"
-                  : "border border-[#D4A438]/75 bg-[#D4A438]/14 text-[#F8F9FA] hover:bg-[#D4A438] hover:text-[#071426]"
+                  ? "border-[#D4A438] bg-[#D4A438]/10 text-[#D4A438]"
+                  : "border-[#F8F9FA]/35 text-[#F8F9FA] hover:border-[#D4A438] hover:text-[#D4A438]"
               }`}
             >
               <span>Cotizar</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowUpRight
+                className="h-3.5 w-3.5 shrink-0"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
             </Link>
           </nav>
 
@@ -114,7 +118,7 @@ export function Navbar() {
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation-drawer"
             aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#C2CBD6]/20 bg-[#071426]/60 text-[#F8F9FA] transition-colors hover:border-[#D4A438]/60 hover:text-[#D4A438] md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-[#F8F9FA]/30 bg-[#071426]/55 text-[#F8F9FA] backdrop-blur-md transition-colors hover:border-[#D4A438] hover:text-[#D4A438] md:hidden"
           >
             {menuOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -163,10 +167,14 @@ export function Navbar() {
             <Link
               href="/cotizar"
               onClick={() => setMenuOpen(false)}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#D4A438] px-6 py-3.5 text-base font-semibold text-[#071426] transition-opacity hover:opacity-90"
+              className="inline-flex w-full items-center justify-center gap-3 rounded-[2px] border border-[#F8F9FA]/45 bg-[#071426]/55 px-7 py-4 text-[11px] font-medium uppercase tracking-[0.2em] text-[#F8F9FA] backdrop-blur-md transition-colors duration-200 hover:border-[#F8F9FA] hover:bg-[#F8F9FA] hover:text-[#071426]"
             >
               <span>Cotizar proyecto</span>
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowUpRight
+                className="h-3.5 w-3.5 shrink-0"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
             </Link>
           </div>
         </nav>

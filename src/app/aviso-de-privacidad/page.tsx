@@ -9,9 +9,9 @@ export const metadata: Metadata = {
 };
 
 const DOMICILIO_RESPONSABLE =
-  process.env.PRIVACY_ADDRESS || "[DATO PENDIENTE: Domicilio en México]";
+  process.env.PRIVACY_ADDRESS || "Tlaxcala, México";
 
-const FECHA_ACTUALIZACION = "24 de diciembre de 2026";
+const FECHA_ACTUALIZACION = "Diciembre de 2026";
 
 export default function AvisoDePrivacidadPage() {
   return (

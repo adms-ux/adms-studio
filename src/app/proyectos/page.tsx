@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Layers } from "lucide-react";
+import { ArrowUpRight, Layers } from "lucide-react";
 import { SubpageHero } from "@/components/SubpageHero";
 import { PROYECTOS_DATA } from "@/data/proyectos";
 
@@ -53,10 +53,14 @@ export default function ProyectosPage() {
           </div>
           <Link
             href="/cotizar"
-            className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-[#071426] px-6 py-3 text-sm font-semibold text-[#F8F9FA] transition-colors hover:bg-[#D4A438] hover:text-[#071426] lg:self-end"
+            className="inline-flex shrink-0 items-center justify-center gap-3 self-start rounded-[2px] border border-[#071426] bg-[#071426] px-7 py-3.5 text-[11px] font-medium uppercase tracking-[0.18em] text-[#F8F9FA] transition-colors duration-200 hover:border-[#D4A438]/70 hover:bg-[#102442] sm:text-xs lg:self-end"
           >
             <span>Proponer un proyecto</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowUpRight
+              className="h-3.5 w-3.5 shrink-0"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
           </Link>
         </div>
 
@@ -122,10 +126,14 @@ export default function ProyectosPage() {
                 <div className="mt-8 pt-2">
                   <Link
                     href={`/cotizar?tipo=${encodeURIComponent(item.tipoSugerido)}`}
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-[#0E1520] underline decoration-[#D4A438] decoration-2 underline-offset-4 transition-colors hover:text-[#4B5563]"
+                    className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-[#0E1520] underline decoration-[#D4A438] decoration-1 underline-offset-4 transition-colors hover:text-[#4B5563]"
                   >
                     <span>Construir un proyecto con este formato</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    <ArrowUpRight
+                      className="h-3.5 w-3.5 shrink-0"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
                   </Link>
                 </div>
               </div>

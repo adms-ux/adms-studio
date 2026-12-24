@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Compass, Film, Cpu, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Compass, Film, Cpu, ShieldCheck } from "lucide-react";
 import { SubpageHero } from "@/components/SubpageHero";
 
 export const metadata: Metadata = {
@@ -97,7 +97,7 @@ export default function ProcesoPage() {
                   <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#4B5563]">
                     {etapa}
                   </span>
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#071426] text-[#D4A438]">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] bg-[#071426] text-[#D4A438]">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                 </div>
@@ -141,10 +141,14 @@ export default function ProcesoPage() {
           </div>
           <Link
             href="/cotizar"
-            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#D4A438] px-7 py-3.5 text-sm font-semibold text-[#071426] transition-transform duration-200 hover:-translate-y-0.5"
+            className="inline-flex shrink-0 items-center justify-center gap-3 rounded-[2px] border border-[#F8F9FA]/45 bg-[#071426]/55 px-7 py-3.5 text-[11px] font-medium uppercase tracking-[0.2em] text-[#F8F9FA] backdrop-blur-md transition-colors duration-200 hover:border-[#F8F9FA] hover:bg-[#F8F9FA] hover:text-[#071426] sm:px-8 sm:py-4 sm:text-xs"
           >
             <span>Cotizar proyecto</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowUpRight
+              className="h-3.5 w-3.5 shrink-0"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
           </Link>
         </div>
       </section>

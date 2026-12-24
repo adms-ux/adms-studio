@@ -6,7 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import Lenis from "lenis";
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useQualityTier } from "@/hooks/useQualityTier";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -14,11 +14,37 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 const TOTAL_FRAMES = 144;
 const PRIORITY_PRELOAD_COUNT = 12;
 const MOBILE_BREAKPOINT_QUERY = "(max-width: 767px)";
-const OUTRO_ACTIVATION_PROGRESS = 0.98;
+const HERO_CUTOFF_PROGRESS = 0.002;
+const OUTRO_ACTIVATION_PROGRESS = 0.992;
+
+const DARK_CTA_CLASS =
+  "inline-flex items-center justify-center gap-3 rounded-[2px] border border-[#F8F9FA]/45 bg-[#071426]/55 px-7 py-3.5 text-[11px] font-medium uppercase tracking-[0.2em] text-[#F8F9FA] backdrop-blur-md transition-colors duration-200 hover:border-[#F8F9FA] hover:bg-[#F8F9FA] hover:text-[#071426] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4A438] sm:px-8 sm:py-4 sm:text-xs";
 
 function buildFrameUrl(variant: "desktop" | "mobile", index: number): string {
   const num = String(index + 1).padStart(4, "0");
   return `/media/${variant}/frames/frame-${num}.webp`;
+}
+
+/**
+ * Maps normalized scroll progress (0..1) into 0-based frame indices (0..143)
+ * with 4 editorial reading plateaus so each key scene rests cleanly before moving on:
+ * - 0.00 - 0.08: Scene 1 rest (frame 1 / index 0)
+ * - 0.08 - 0.34: Sequence 1 -> 48 (index 0 -> 47)
+ * - 0.34 - 0.44: Scene 2 plateau (frame 48 / index 47)
+ * - 0.44 - 0.66: Sequence 48 -> 96 (index 47 -> 95)
+ * - 0.66 - 0.76: Scene 3 plateau (frame 96 / index 95)
+ * - 0.76 - 0.93: Sequence 96 -> 144 (index 95 -> 143)
+ * - 0.93 - 1.00: Scene 4 closing plateau (frame 144 / index 143)
+ */
+function mapProgressToFrame(progress: number): number {
+  const p = Math.max(0, Math.min(1, progress));
+  if (p <= 0.08) return 0;
+  if (p <= 0.34) return ((p - 0.08) / 0.26) * 47;
+  if (p <= 0.44) return 47;
+  if (p <= 0.66) return 47 + ((p - 0.44) / 0.22) * 48;
+  if (p <= 0.76) return 95;
+  if (p <= 0.93) return 95 + ((p - 0.76) / 0.17) * 48;
+  return TOTAL_FRAMES - 1;
 }
 
 function computeSceneEnvelope(
@@ -29,23 +55,23 @@ function computeSceneEnvelope(
   exitEnd: number
 ): { opacity: number; translateY: number } {
   if (progress <= enterStart && enterStart > 0) {
-    return { opacity: 0, translateY: 20 };
+    return { opacity: 0, translateY: 18 };
   }
   if (progress < enterEnd && enterEnd > enterStart) {
     const t = (progress - enterStart) / (enterEnd - enterStart);
-    return { opacity: t, translateY: (1 - t) * 20 };
+    return { opacity: t, translateY: (1 - t) * 18 };
   }
   if (progress <= exitStart) {
     return { opacity: 1, translateY: 0 };
   }
   if (progress < exitEnd && exitEnd > exitStart) {
     const t = (progress - exitStart) / (exitEnd - exitStart);
-    return { opacity: 1 - t, translateY: -t * 16 };
+    return { opacity: 1 - t, translateY: -t * 14 };
   }
   if (exitEnd >= 1) {
     return { opacity: 1, translateY: 0 };
   }
-  return { opacity: 0, translateY: -16 };
+  return { opacity: 0, translateY: -14 };
 }
 
 function applySceneStyle(
@@ -122,7 +148,7 @@ function FallbackEditorialFlow() {
               alt={scene.alt}
               loading={scene.isHero ? "eager" : "lazy"}
               decoding={scene.isHero ? "sync" : "async"}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover object-center"
             />
           </picture>
           <div
@@ -146,20 +172,21 @@ function FallbackEditorialFlow() {
                 {scene.body}
               </p>
               {(scene.primaryCta || scene.secondaryCta) && (
-                <div className="mt-7 flex flex-wrap items-center gap-5">
+                <div className="mt-7 flex flex-wrap items-center gap-6">
                   {scene.primaryCta && (
-                    <Link
-                      href={scene.primaryCta.href}
-                      className="inline-flex items-center gap-2 rounded-full bg-[#D4A438] px-6 py-3 text-sm font-semibold text-[#071426] transition-transform duration-200 hover:-translate-y-0.5 sm:text-base"
-                    >
+                    <Link href={scene.primaryCta.href} className={DARK_CTA_CLASS}>
                       <span>{scene.primaryCta.label}</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      <ArrowUpRight
+                        className="h-3.5 w-3.5 shrink-0"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
                     </Link>
                   )}
                   {scene.secondaryCta && (
                     <Link
                       href={scene.secondaryCta.href}
-                      className="text-sm font-medium text-[#F8F9FA] underline decoration-[#C2CBD6]/50 underline-offset-4 transition-colors hover:text-[#D4A438] hover:decoration-[#D4A438]"
+                      className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#F8F9FA] underline decoration-[#C2CBD6]/50 underline-offset-4 transition-colors hover:text-[#D4A438] hover:decoration-[#D4A438] sm:text-xs"
                     >
                       {scene.secondaryCta.label}
                     </Link>
@@ -188,7 +215,7 @@ export function ScrollWorld() {
   const scene3Ref = useRef<HTMLDivElement>(null);
   const scene4Ref = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
-  const scrollProgressRef = useRef(0);
+  const rawProgressRef = useRef(0);
 
   const [mediaVariant, setMediaVariant] = useState<"desktop" | "mobile" | null>(
     null
@@ -207,7 +234,7 @@ export function ScrollWorld() {
     if (tier !== "high" || !enableLenis) return;
 
     const lenis = new Lenis({
-      duration: 1.1,
+      duration: 1.15,
       smoothWheel: true,
       touchMultiplier: 1,
     });
@@ -253,7 +280,7 @@ export function ScrollWorld() {
         let lastValidImage: HTMLImageElement | null = null;
         let lastCssWidth = 0;
         let lastCssHeight = 0;
-        const playhead = { frame: 0 };
+        const playhead = { progress: 0 };
 
         const drawCover = (img: HTMLImageElement) => {
           const cw = canvas.width;
@@ -320,7 +347,7 @@ export function ScrollWorld() {
           if (lastValidImage) {
             drawCover(lastValidImage);
           } else {
-            renderFrame(playhead.frame);
+            renderFrame(mapProgressToFrame(playhead.progress));
           }
         };
 
@@ -332,10 +359,11 @@ export function ScrollWorld() {
           img.decoding = priority ? "sync" : "async";
           img.onload = () => {
             if (cancelled) return;
+            const activeIndex = Math.round(mapProgressToFrame(playhead.progress));
             if (!lastValidImage && index === 0) {
               lastValidImage = img;
               drawCover(img);
-            } else if (Math.round(playhead.frame) === index) {
+            } else if (activeIndex === index) {
               lastValidImage = img;
               drawCover(img);
             }
@@ -364,66 +392,77 @@ export function ScrollWorld() {
         };
         bgTimerId = window.setTimeout(scheduleNextBatch, 120);
 
-        const syncOutroVideo = (progress: number) => {
-          const outroVid = outroVideoRef.current;
-          if (!outroVid) return;
+        // Instant, zero-fade loop visibility switching (eliminates double exposure against canvas)
+        const syncLoopVideos = (rawProgress: number) => {
+          rawProgressRef.current = rawProgress;
 
-          const atRestEnd = progress >= OUTRO_ACTIVATION_PROGRESS;
-          if (atRestEnd) {
-            if (outroVid.paused) {
-              outroVid.play().catch(() => {});
+          const heroVid = heroVideoRef.current;
+          if (heroVid) {
+            if (rawProgress <= HERO_CUTOFF_PROGRESS) {
+              heroVid.style.opacity = "1";
+              if (heroVid.paused) {
+                heroVid.play().catch(() => {});
+              }
+            } else {
+              heroVid.style.opacity = "0";
+              if (!heroVid.paused) {
+                heroVid.pause();
+              }
             }
-            // Only reveal once video has decoded frame data so there is zero black flash
-            if (outroVid.readyState >= 2) {
-              outroVid.style.transition = "opacity 220ms ease-out";
-              outroVid.style.opacity = "1";
-            }
-          } else {
-            // Hide immediately when scrolling back up so live canvas scrubbing takes over without lag
-            outroVid.style.transition = "none";
-            outroVid.style.opacity = "0";
-            if (!outroVid.paused) {
-              outroVid.pause();
+          }
+
+          const outroVid = outroVideoRef.current;
+          if (outroVid) {
+            if (rawProgress >= OUTRO_ACTIVATION_PROGRESS) {
+              if (outroVid.paused) {
+                outroVid.play().catch(() => {});
+              }
+              if (outroVid.readyState >= 2) {
+                outroVid.style.opacity = "1";
+              }
+            } else {
+              outroVid.style.opacity = "0";
+              if (!outroVid.paused) {
+                outroVid.pause();
+              }
             }
           }
         };
 
-        const updateVisualState = (progress: number) => {
-          scrollProgressRef.current = progress;
-
-          // Crossfade hero boomerang loop cleanly into canvas as scrolling starts
-          const heroVid = heroVideoRef.current;
-          if (heroVid) {
-            const heroOpacity = Math.max(0, Math.min(1, 1 - progress / 0.065));
-            heroVid.style.opacity = heroOpacity.toFixed(3);
-            if (heroOpacity <= 0.01 && !heroVid.paused) {
-              heroVid.pause();
-            } else if (heroOpacity > 0.05 && heroVid.paused) {
-              heroVid.play().catch(() => {});
-            }
-          }
-
-          // Boomerang outro loop activates smoothly at Scene 4 rest (~98%-100%)
-          syncOutroVideo(progress);
-
-          // Scroll hint fades cleanly on initial movement
+        const updateEditorialState = (scrubbedProgress: number) => {
+          // Scroll hint fades cleanly as Scene 1 exits
           if (scrollHintRef.current) {
-            const hintOpacity = Math.max(0, Math.min(1, 1 - progress / 0.07));
+            const hintOpacity = Math.max(
+              0,
+              Math.min(1, 1 - scrubbedProgress / 0.045)
+            );
             scrollHintRef.current.style.opacity = hintOpacity.toFixed(3);
           }
 
           if (progressBarRef.current) {
             progressBarRef.current.style.transform = `scaleY(${Math.max(
               0.04,
-              Math.min(1, progress)
+              Math.min(1, scrubbedProgress)
             ).toFixed(4)})`;
           }
 
-          // Synchronized 4 editorial scenes
-          const s1 = computeSceneEnvelope(progress, 0, 0, 0.14, 0.22);
-          const s2 = computeSceneEnvelope(progress, 0.26, 0.31, 0.42, 0.48);
-          const s3 = computeSceneEnvelope(progress, 0.52, 0.57, 0.68, 0.74);
-          const s4 = computeSceneEnvelope(progress, 0.78, 0.85, 1, 1);
+          // Editorial blocks synchronized strictly to the 4 reading plateaus
+          const s1 = computeSceneEnvelope(scrubbedProgress, 0, 0, 0.075, 0.115);
+          const s2 = computeSceneEnvelope(
+            scrubbedProgress,
+            0.31,
+            0.35,
+            0.435,
+            0.475
+          );
+          const s3 = computeSceneEnvelope(
+            scrubbedProgress,
+            0.63,
+            0.67,
+            0.755,
+            0.79
+          );
+          const s4 = computeSceneEnvelope(scrubbedProgress, 0.9, 0.935, 1, 1);
 
           applySceneStyle(scene1Ref.current, s1.opacity, s1.translateY);
           applySceneStyle(scene2Ref.current, s2.opacity, s2.translateY);
@@ -432,23 +471,24 @@ export function ScrollWorld() {
         };
 
         // Initial resting state at progress = 0
-        updateVisualState(0);
+        syncLoopVideos(0);
+        updateEditorialState(0);
 
         const tween = gsap.to(playhead, {
-          frame: TOTAL_FRAMES - 1,
+          progress: 1,
           ease: "none",
           scrollTrigger: {
             trigger: track,
             start: "top top",
             end: "bottom bottom",
-            scrub: 0.6,
+            scrub: 1.1,
             onUpdate: (self) => {
-              renderFrame(playhead.frame);
-              updateVisualState(self.progress);
+              syncLoopVideos(self.progress);
             },
           },
           onUpdate: () => {
-            renderFrame(playhead.frame);
+            renderFrame(mapProgressToFrame(playhead.progress));
+            updateEditorialState(playhead.progress);
           },
         });
 
@@ -459,12 +499,8 @@ export function ScrollWorld() {
         const onVisibilityChange = () => {
           if (document.visibilityState === "visible") {
             syncCanvasSize(false);
-            renderFrame(playhead.frame);
-            const heroVid = heroVideoRef.current;
-            if (heroVid && Number(heroVid.style.opacity || "1") > 0.05) {
-              heroVid.play().catch(() => {});
-            }
-            syncOutroVideo(scrollProgressRef.current);
+            renderFrame(mapProgressToFrame(playhead.progress));
+            syncLoopVideos(rawProgressRef.current);
           }
         };
 
@@ -503,90 +539,103 @@ export function ScrollWorld() {
     <div
       ref={trackRef}
       style={{ touchAction: "pan-y" }}
-      className="relative h-[400lvh] w-full bg-[#071426]"
+      className="relative h-[650lvh] w-full bg-[#071426] md:h-[700lvh]"
     >
       <div
         ref={stageRef}
         style={{ touchAction: "pan-y" }}
         className="sticky top-0 h-[100lvh] w-full overflow-hidden bg-[#071426]"
       >
-        {/* 0ms LCP instant poster behind canvas — zero blocking preloader */}
-        <img
-          src="/media/desktop/poster.webp"
-          alt=""
-          aria-hidden="true"
-          loading="eager"
-          decoding="sync"
-          className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover md:block"
-        />
-        <img
-          src="/media/mobile/poster-mobile.webp"
-          alt=""
-          aria-hidden="true"
-          loading="eager"
-          decoding="sync"
-          className="pointer-events-none absolute inset-0 block h-full w-full object-cover md:hidden"
-        />
-
-        {/* Single continuous Image Sequence canvas */}
-        <canvas
-          ref={canvasRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 block h-full w-full"
-        />
-
-        {/* Boomerang Hero Micro-Loop (Scene 1 resting state) */}
-        {mediaVariant && (
-          <video
-            ref={heroVideoRef}
-            key={`hero-${mediaVariant}`}
-            src={`/media/${mediaVariant}/hero-loop.mp4`}
-            poster={
-              mediaVariant === "desktop"
-                ? "/media/desktop/poster.webp"
-                : "/media/mobile/poster-mobile.webp"
-            }
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
+        {/* Shared full-bleed media container so posters, canvas, and loops share exact geometry */}
+        <div className="pointer-events-none absolute inset-0 h-full w-full">
+          {/* 0ms LCP instant poster behind canvas — zero blocking preloader */}
+          <img
+            src="/media/desktop/poster.webp"
+            alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-150"
+            loading="eager"
+            decoding="sync"
+            className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover object-center md:block"
           />
-        )}
-
-        {/* Boomerang Outro Micro-Loop (Scene 4 resting state) */}
-        {mediaVariant && (
-          <video
-            ref={outroVideoRef}
-            key={`outro-${mediaVariant}`}
-            src={`/media/${mediaVariant}/outro-loop.mp4`}
-            poster={`/media/${mediaVariant}/keyframe-04.webp`}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
+          <img
+            src="/media/mobile/poster-mobile.webp"
+            alt=""
             aria-hidden="true"
-            onLoadedData={(event) => {
-              const video = event.currentTarget;
-              if (scrollProgressRef.current >= OUTRO_ACTIVATION_PROGRESS) {
-                video.style.transition = "opacity 220ms ease-out";
-                video.style.opacity = "1";
-                video.play().catch(() => {});
-              } else {
-                video.style.transition = "none";
-                video.style.opacity = "0";
-                if (!video.paused) {
-                  video.pause();
-                }
+            loading="eager"
+            decoding="sync"
+            className="pointer-events-none absolute inset-0 block h-full w-full object-cover object-center md:hidden"
+          />
+
+          {/* Single continuous Image Sequence canvas */}
+          <canvas
+            ref={canvasRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 block h-full w-full"
+          />
+
+          {/* Boomerang Hero Micro-Loop (instant cut at progress > 0.002, zero fade) */}
+          {mediaVariant && (
+            <video
+              ref={heroVideoRef}
+              key={`hero-${mediaVariant}`}
+              src={`/media/${mediaVariant}/hero-loop.mp4`}
+              poster={
+                mediaVariant === "desktop"
+                  ? "/media/desktop/poster.webp"
+                  : "/media/mobile/poster-mobile.webp"
               }
-            }}
-            style={{ opacity: 0 }}
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-          />
-        )}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              aria-hidden="true"
+              onLoadedData={(event) => {
+                const video = event.currentTarget;
+                if (rawProgressRef.current <= HERO_CUTOFF_PROGRESS) {
+                  video.style.opacity = "1";
+                  video.play().catch(() => {});
+                } else {
+                  video.style.opacity = "0";
+                  if (!video.paused) {
+                    video.pause();
+                  }
+                }
+              }}
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-none"
+            />
+          )}
+
+          {/* Boomerang Outro Micro-Loop (instant cut at progress >= 0.992 && readyState >= 2, zero fade) */}
+          {mediaVariant && (
+            <video
+              ref={outroVideoRef}
+              key={`outro-${mediaVariant}`}
+              src={`/media/${mediaVariant}/outro-loop.mp4`}
+              poster={`/media/${mediaVariant}/keyframe-04.webp`}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              aria-hidden="true"
+              onLoadedData={(event) => {
+                const video = event.currentTarget;
+                if (rawProgressRef.current >= OUTRO_ACTIVATION_PROGRESS) {
+                  video.style.opacity = "1";
+                  video.play().catch(() => {});
+                } else {
+                  video.style.opacity = "0";
+                  if (!video.paused) {
+                    video.pause();
+                  }
+                }
+              }}
+              style={{ opacity: 0 }}
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-none"
+            />
+          )}
+        </div>
 
         {/* Subtle editorial scrims preserving full brightness of photographic subjects */}
         <div
@@ -594,12 +643,12 @@ export function ScrollWorld() {
           className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#071426]/65 via-transparent to-[#071426]/45 md:bg-gradient-to-b md:from-[#071426]/35 md:via-transparent md:to-[#071426]/35"
         />
 
-        {/* Scene 1 (0%-22%) — El Portal */}
+        {/* Scene 1 (0%-8% plateau) — El Portal */}
         <div
           ref={scene1Ref}
           className="absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col justify-start px-6 pt-20 sm:px-8 md:justify-center md:pt-0 lg:px-12"
         >
-          <div className="max-w-sm rounded-2xl md:max-w-[385px] lg:max-w-[420px]">
+          <div className="max-w-sm md:max-w-[385px] lg:max-w-[420px]">
             <h1 className="font-serif text-[2.35rem] leading-[1.03] tracking-tight text-[#F8F9FA] drop-shadow-[0_2px_18px_rgba(7,20,38,0.65)] sm:text-5xl lg:text-[4.15rem]">
               Mundos digitales que se recorren
             </h1>
@@ -607,19 +656,20 @@ export function ScrollWorld() {
               Dirección de arte cinematográfica e ingeniería web para marcas,
               negocios y proyectos que no quieren parecerse a nadie.
             </p>
-            <div className="mt-5 sm:mt-7">
-              <Link
-                href="/cotizar"
-                className="inline-flex items-center gap-2 rounded-full bg-[#D4A438] px-6 py-3 text-sm font-semibold text-[#071426] shadow-[0_8px_28px_rgba(7,20,38,0.45)] transition-transform duration-200 hover:-translate-y-0.5 hover:brightness-105 sm:px-7 sm:py-3.5 sm:text-base"
-              >
+            <div className="mt-6 sm:mt-8">
+              <Link href="/cotizar" className={DARK_CTA_CLASS}>
                 <span>Cotizar proyecto</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowUpRight
+                  className="h-3.5 w-3.5 shrink-0"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
               </Link>
             </div>
           </div>
         </div>
 
-        {/* Scene 2 (26%-48%) — La Órbita (Desktop upper-left clean sky, Mobile top 40%) */}
+        {/* Scene 2 (34%-44% plateau) — La Órbita */}
         <div
           ref={scene2Ref}
           style={{ opacity: 0, pointerEvents: "none" }}
@@ -638,7 +688,7 @@ export function ScrollWorld() {
           </div>
         </div>
 
-        {/* Scene 3 (52%-74%) — El Prisma (Desktop clean right half, Mobile top 40-45%) */}
+        {/* Scene 3 (66%-76% plateau) — El Prisma */}
         <div
           ref={scene3Ref}
           style={{ opacity: 0, pointerEvents: "none" }}
@@ -656,7 +706,7 @@ export function ScrollWorld() {
           </div>
         </div>
 
-        {/* Scene 4 (78%-100%) — El Computador y Cierre (Desktop clean left half, Mobile top 45%) */}
+        {/* Scene 4 (93%-100% plateau) — El Computador y Cierre */}
         <div
           ref={scene4Ref}
           style={{ opacity: 0, pointerEvents: "none" }}
@@ -671,17 +721,18 @@ export function ScrollWorld() {
               Cuéntanos qué estás construyendo y diseñamos una experiencia
               digital a la altura de tu visión.
             </p>
-            <div className="mt-5 flex flex-wrap items-center gap-5 sm:mt-7">
-              <Link
-                href="/cotizar"
-                className="inline-flex items-center gap-2 rounded-full bg-[#D4A438] px-6 py-3 text-sm font-semibold text-[#071426] shadow-[0_8px_28px_rgba(7,20,38,0.45)] transition-transform duration-200 hover:-translate-y-0.5 hover:brightness-105 sm:px-7 sm:py-3.5 sm:text-base"
-              >
+            <div className="mt-6 flex flex-wrap items-center gap-6 sm:mt-8">
+              <Link href="/cotizar" className={DARK_CTA_CLASS}>
                 <span>Cotizar proyecto</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowUpRight
+                  className="h-3.5 w-3.5 shrink-0"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
               </Link>
               <Link
                 href="/servicios"
-                className="text-sm font-medium text-[#F8F9FA] underline decoration-[#C2CBD6]/55 underline-offset-4 transition-colors hover:text-[#D4A438] hover:decoration-[#D4A438]"
+                className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#F8F9FA] underline decoration-[#C2CBD6]/55 underline-offset-4 transition-colors hover:text-[#D4A438] hover:decoration-[#D4A438] sm:text-xs"
               >
                 Explorar servicios
               </Link>
