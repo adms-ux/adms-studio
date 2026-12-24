@@ -14,7 +14,7 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 const TOTAL_FRAMES = 144;
 const PRIORITY_PRELOAD_COUNT = 12;
 const MOBILE_BREAKPOINT_QUERY = "(max-width: 767px)";
-const HAS_OUTRO_LOOP = false;
+const OUTRO_ACTIVATION_PROGRESS = 0.98;
 
 function buildFrameUrl(variant: "desktop" | "mobile", index: number): string {
   const num = String(index + 1).padStart(4, "0");
@@ -188,6 +188,7 @@ export function ScrollWorld() {
   const scene3Ref = useRef<HTMLDivElement>(null);
   const scene4Ref = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
+  const scrollProgressRef = useRef(0);
 
   const [mediaVariant, setMediaVariant] = useState<"desktop" | "mobile" | null>(
     null
@@ -363,7 +364,33 @@ export function ScrollWorld() {
         };
         bgTimerId = window.setTimeout(scheduleNextBatch, 120);
 
+        const syncOutroVideo = (progress: number) => {
+          const outroVid = outroVideoRef.current;
+          if (!outroVid) return;
+
+          const atRestEnd = progress >= OUTRO_ACTIVATION_PROGRESS;
+          if (atRestEnd) {
+            if (outroVid.paused) {
+              outroVid.play().catch(() => {});
+            }
+            // Only reveal once video has decoded frame data so there is zero black flash
+            if (outroVid.readyState >= 2) {
+              outroVid.style.transition = "opacity 220ms ease-out";
+              outroVid.style.opacity = "1";
+            }
+          } else {
+            // Hide immediately when scrolling back up so live canvas scrubbing takes over without lag
+            outroVid.style.transition = "none";
+            outroVid.style.opacity = "0";
+            if (!outroVid.paused) {
+              outroVid.pause();
+            }
+          }
+        };
+
         const updateVisualState = (progress: number) => {
+          scrollProgressRef.current = progress;
+
           // Crossfade hero boomerang loop cleanly into canvas as scrolling starts
           const heroVid = heroVideoRef.current;
           if (heroVid) {
@@ -376,20 +403,8 @@ export function ScrollWorld() {
             }
           }
 
-          // Optional outro boomerang loop at end of journey
-          const outroVid = outroVideoRef.current;
-          if (outroVid && HAS_OUTRO_LOOP) {
-            const outroOpacity = Math.max(
-              0,
-              Math.min(1, (progress - 0.94) / 0.05)
-            );
-            outroVid.style.opacity = outroOpacity.toFixed(3);
-            if (outroOpacity > 0.05 && outroVid.paused) {
-              outroVid.play().catch(() => {});
-            } else if (outroOpacity <= 0.01 && !outroVid.paused) {
-              outroVid.pause();
-            }
-          }
+          // Boomerang outro loop activates smoothly at Scene 4 rest (~98%-100%)
+          syncOutroVideo(progress);
 
           // Scroll hint fades cleanly on initial movement
           if (scrollHintRef.current) {
@@ -449,6 +464,7 @@ export function ScrollWorld() {
             if (heroVid && Number(heroVid.style.opacity || "1") > 0.05) {
               heroVid.play().catch(() => {});
             }
+            syncOutroVideo(scrollProgressRef.current);
           }
         };
 
@@ -540,18 +556,33 @@ export function ScrollWorld() {
           />
         )}
 
-        {/* Boomerang Outro Micro-Loop slot (activates when outro-loop assets are present) */}
-        {mediaVariant && HAS_OUTRO_LOOP && (
+        {/* Boomerang Outro Micro-Loop (Scene 4 resting state) */}
+        {mediaVariant && (
           <video
             ref={outroVideoRef}
             key={`outro-${mediaVariant}`}
             src={`/media/${mediaVariant}/outro-loop.mp4`}
+            poster={`/media/${mediaVariant}/keyframe-04.webp`}
             autoPlay
             muted
             loop
             playsInline
-            preload="metadata"
+            preload="auto"
             aria-hidden="true"
+            onLoadedData={(event) => {
+              const video = event.currentTarget;
+              if (scrollProgressRef.current >= OUTRO_ACTIVATION_PROGRESS) {
+                video.style.transition = "opacity 220ms ease-out";
+                video.style.opacity = "1";
+                video.play().catch(() => {});
+              } else {
+                video.style.transition = "none";
+                video.style.opacity = "0";
+                if (!video.paused) {
+                  video.pause();
+                }
+              }
+            }}
             style={{ opacity: 0 }}
             className="pointer-events-none absolute inset-0 h-full w-full object-cover"
           />
