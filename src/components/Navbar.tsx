@@ -13,7 +13,9 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [openForPath, setOpenForPath] = useState<string | null>(null);
+  const menuOpen = openForPath === pathname;
+  const setMenuOpen = (open: boolean) => setOpenForPath(open ? pathname : null);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -26,14 +28,10 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
     if (!menuOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setMenuOpen(false);
+        setOpenForPath(null);
       }
     };
     document.body.style.overflow = "hidden";
@@ -112,7 +110,7 @@ export function Navbar() {
 
           <button
             type="button"
-            onClick={() => setMenuOpen((prev) => !prev)}
+            onClick={() => setMenuOpen(!menuOpen)}
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation-drawer"
             aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}

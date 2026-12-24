@@ -568,7 +568,7 @@ export function ScrollWorld() {
           ref={scene1Ref}
           className="absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col justify-start px-6 pt-20 sm:px-8 md:justify-center md:pt-0 lg:px-12"
         >
-          <div className="max-w-sm rounded-2xl md:max-w-[430px] lg:max-w-[470px]">
+          <div className="max-w-sm rounded-2xl md:max-w-[385px] lg:max-w-[420px]">
             <h1 className="font-serif text-[2.35rem] leading-[1.03] tracking-tight text-[#F8F9FA] drop-shadow-[0_2px_18px_rgba(7,20,38,0.65)] sm:text-5xl lg:text-[4.15rem]">
               Mundos digitales que se recorren
             </h1>
