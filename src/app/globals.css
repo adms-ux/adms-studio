@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+:root {
+  --adms-midnight: #071426;
+  --adms-editorial: #F8F9FA;
+  --adms-silver: #C2CBD6;
+  --adms-charcoal: #0E1520;
+  --adms-slate: #4B5563;
+  --adms-gold: #D4A438;
+}
+
+@theme inline {
+  --color-midnight: #071426;
+  --color-editorial: #F8F9FA;
+  --color-silver: #C2CBD6;
+  --color-charcoal: #0E1520;
+  --color-slate-ink: #4B5563;
+  --color-gold: #D4A438;
+  --font-sans: var(--font-plus-jakarta-sans), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+}
+
+html {
+  background-color: var(--adms-midnight);
+  color: var(--adms-editorial);
+  scroll-behavior: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--adms-midnight);
+  color: var(--adms-editorial);
+  font-family: var(--font-plus-jakarta-sans), system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
+  touch-action: pan-y;
+}
+
+::selection {
+  background-color: #D4A438;
+  color: #071426;
+}
+
+@keyframes scrollLinePulse {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+    opacity: 0;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: top;
+    opacity: 1;
+  }
+  55% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+    opacity: 0;
+  }
+}
+
+.animate-scroll-line {
+  animation: scrollLinePulse 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
