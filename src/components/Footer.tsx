@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Mail } from "lucide-react";
 
 const FOOTER_LINKS = [
@@ -9,6 +12,13 @@ const FOOTER_LINKS = [
 ];
 
 export function Footer() {
+  const pathname = usePathname();
+
+  // Homepage renders its own integrated monumental horizon footer inside Act 4.
+  if (pathname === "/") {
+    return null;
+  }
+
   return (
     <footer className="border-t border-[#C2CBD6]/15 bg-[#071426] text-[#F8F9FA]">
       <div className="mx-auto max-w-7xl px-6 py-16 sm:px-8 lg:px-12">

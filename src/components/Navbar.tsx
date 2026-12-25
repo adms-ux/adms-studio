@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import { EditorialButton } from "@/components/EditorialButton";
 
 const NAV_LINKS = [
   { href: "/servicios", label: "Servicios" },
@@ -51,11 +52,11 @@ export function Navbar() {
             : "bg-gradient-to-b from-[#071426]/75 via-[#071426]/35 to-transparent"
         }`}
       >
-        <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-12">
+        <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-6 sm:px-9 lg:px-14">
           <Link
             href="/"
             aria-label="ADMS Studio — Inicio"
-            className="group inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A438] focus-visible:ring-offset-2 focus-visible:ring-offset-[#071426]"
+            className="group inline-flex items-center focus:outline-none focus-visible:ring-1 focus-visible:ring-[#D4A438]"
           >
             <img
               src="/brand/logo-adms-studio.png"
@@ -78,7 +79,7 @@ export function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`relative text-sm font-medium tracking-wide transition-colors duration-200 ${
+                  className={`relative text-xs font-medium uppercase tracking-[0.16em] transition-colors duration-200 ${
                     active
                       ? "text-[#F8F9FA]"
                       : "text-[#C2CBD6] hover:text-[#F8F9FA]"
@@ -95,21 +96,13 @@ export function Navbar() {
               );
             })}
 
-            <Link
+            <EditorialButton
               href="/cotizar"
-              className={`inline-flex items-center gap-2 rounded-[2px] border px-4 py-2 text-[11px] font-medium uppercase tracking-[0.18em] transition-colors duration-200 ${
-                pathname === "/cotizar"
-                  ? "border-[#D4A438] bg-[#D4A438]/10 text-[#D4A438]"
-                  : "border-[#F8F9FA]/35 text-[#F8F9FA] hover:border-[#D4A438] hover:text-[#D4A438]"
-              }`}
+              size="sm"
+              active={pathname === "/cotizar"}
             >
-              <span>Cotizar</span>
-              <ArrowUpRight
-                className="h-3.5 w-3.5 shrink-0"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-            </Link>
+              Cotizar
+            </EditorialButton>
           </nav>
 
           <button
@@ -118,7 +111,7 @@ export function Navbar() {
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation-drawer"
             aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-[#F8F9FA]/30 bg-[#071426]/55 text-[#F8F9FA] backdrop-blur-md transition-colors hover:border-[#D4A438] hover:text-[#D4A438] md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-[#F8F9FA]/30 bg-[#071426]/65 text-[#F8F9FA] backdrop-blur-md transition-colors hover:border-[#D4A438] hover:text-[#D4A438] md:hidden"
           >
             {menuOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -164,18 +157,13 @@ export function Navbar() {
             </Link>
           ))}
           <div className="pt-4">
-            <Link
+            <EditorialButton
               href="/cotizar"
+              fullWidth
               onClick={() => setMenuOpen(false)}
-              className="inline-flex w-full items-center justify-center gap-3 rounded-[2px] border border-[#F8F9FA]/45 bg-[#071426]/55 px-7 py-4 text-[11px] font-medium uppercase tracking-[0.2em] text-[#F8F9FA] backdrop-blur-md transition-colors duration-200 hover:border-[#F8F9FA] hover:bg-[#F8F9FA] hover:text-[#071426]"
             >
-              <span>Cotizar proyecto</span>
-              <ArrowUpRight
-                className="h-3.5 w-3.5 shrink-0"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-            </Link>
+              Cotizar proyecto
+            </EditorialButton>
           </div>
         </nav>
 
