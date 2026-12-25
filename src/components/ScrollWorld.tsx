@@ -8,10 +8,13 @@ import { useGSAP } from "@gsap/react";
 import Lenis from "lenis";
 import { ArrowUpRight } from "lucide-react";
 import { useQualityTier } from "@/hooks/useQualityTier";
+import {
+  SCROLL_FRAME_CONFIG,
+  type MediaVariant,
+} from "@/data/scrollConfig";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const TOTAL_FRAMES = 144;
 const PRIORITY_PRELOAD_COUNT = 12;
 const MOBILE_BREAKPOINT_QUERY = "(max-width: 767px)";
 const HERO_CUTOFF_PROGRESS = 0.002;
@@ -27,31 +30,30 @@ const ROULETTE_ITEMS = [
 const DARK_CTA_CLASS =
   "inline-flex items-center justify-center gap-3 rounded-[2px] border border-[#F8F9FA]/45 bg-[#071426]/55 px-7 py-3.5 text-[11px] font-medium uppercase tracking-[0.2em] text-[#F8F9FA] backdrop-blur-md transition-colors duration-200 hover:border-[#F8F9FA] hover:bg-[#F8F9FA] hover:text-[#071426] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4A438] sm:px-8 sm:py-4 sm:text-xs";
 
-function buildFrameUrl(variant: "desktop" | "mobile", index: number): string {
+function buildFrameUrl(variant: MediaVariant, index: number): string {
   const num = String(index + 1).padStart(4, "0");
   return `/media/${variant}/frames/frame-${num}.webp`;
 }
 
 /**
- * Maps normalized scroll progress (0..1) into 0-based frame indices (0..143)
- * with 4 editorial reading plateaus so each scene rests cleanly before moving on:
- * - 0.00 - 0.08: Scene 1 rest (frame 1 / index 0)
- * - 0.08 - 0.34: Sequence 1 -> 48 (index 0 -> 47)
- * - 0.34 - 0.44: Scene 2 plateau (frame 48 / index 47)
- * - 0.44 - 0.66: Sequence 48 -> 96 (index 47 -> 95)
- * - 0.66 - 0.76: Scene 3 plateau (frame 96 / index 95)
- * - 0.76 - 0.93: Sequence 96 -> 144 (index 95 -> 143)
- * - 0.93 - 1.00: Scene 4 closing plateau (frame 144 / index 143)
+ * Maps normalized scroll progress (0..1) into 0-based frame indices using
+ * exact counts from scrollConfig.ts (visor -> intact bubble -> burst -> computer).
  */
-function mapProgressToFrame(progress: number): number {
+function mapProgressToFrame(progress: number, variant: MediaVariant): number {
+  const { bubbleSeamIndex, lastFrameIndex } = SCROLL_FRAME_CONFIG[variant];
   const p = Math.max(0, Math.min(1, progress));
   if (p <= 0.08) return 0;
-  if (p <= 0.34) return ((p - 0.08) / 0.26) * 47;
-  if (p <= 0.44) return 47;
-  if (p <= 0.66) return 47 + ((p - 0.44) / 0.22) * 48;
-  if (p <= 0.76) return 95;
-  if (p <= 0.93) return 95 + ((p - 0.76) / 0.17) * 48;
-  return TOTAL_FRAMES - 1;
+  if (p <= 0.48) {
+    return ((p - 0.08) / 0.4) * bubbleSeamIndex;
+  }
+  if (p <= 0.62) return bubbleSeamIndex;
+  if (p <= 0.93) {
+    return (
+      bubbleSeamIndex +
+      ((p - 0.62) / 0.31) * (lastFrameIndex - bubbleSeamIndex)
+    );
+  }
+  return lastFrameIndex;
 }
 
 /**
@@ -351,9 +353,10 @@ export function ScrollWorld() {
 
       const mm = gsap.matchMedia();
 
-      const setupOrientation = (variant: "desktop" | "mobile") => {
+      const setupOrientation = (variant: MediaVariant) => {
+        const { totalFrames } = SCROLL_FRAME_CONFIG[variant];
         let cancelled = false;
-        const frames: (HTMLImageElement | null)[] = new Array(TOTAL_FRAMES).fill(
+        const frames: (HTMLImageElement | null)[] = new Array(totalFrames).fill(
           null
         );
         let lastValidImage: HTMLImageElement | null = null;
@@ -380,7 +383,7 @@ export function ScrollWorld() {
         const renderFrame = (requestedIndex: number) => {
           const idx = Math.max(
             0,
-            Math.min(TOTAL_FRAMES - 1, Math.round(requestedIndex))
+            Math.min(totalFrames - 1, Math.round(requestedIndex))
           );
           const candidate = frames[idx];
 
@@ -426,7 +429,7 @@ export function ScrollWorld() {
           if (lastValidImage) {
             drawCover(lastValidImage);
           } else {
-            renderFrame(mapProgressToFrame(playhead.progress));
+            renderFrame(mapProgressToFrame(playhead.progress, variant));
           }
         };
 
@@ -438,7 +441,9 @@ export function ScrollWorld() {
           img.decoding = priority ? "sync" : "async";
           img.onload = () => {
             if (cancelled) return;
-            const activeIndex = Math.round(mapProgressToFrame(playhead.progress));
+            const activeIndex = Math.round(
+              mapProgressToFrame(playhead.progress, variant)
+            );
             if (!lastValidImage && index === 0) {
               lastValidImage = img;
               drawCover(img);
@@ -452,20 +457,20 @@ export function ScrollWorld() {
         };
 
         // Progressive preload: first 12 frames immediately, rest in background batches.
-        for (let i = 0; i < Math.min(PRIORITY_PRELOAD_COUNT, TOTAL_FRAMES); i++) {
+        for (let i = 0; i < Math.min(PRIORITY_PRELOAD_COUNT, totalFrames); i++) {
           loadFrame(i, true);
         }
 
         let nextBatchIndex = PRIORITY_PRELOAD_COUNT;
         let bgTimerId: number | null = null;
         const scheduleNextBatch = () => {
-          if (cancelled || nextBatchIndex >= TOTAL_FRAMES) return;
-          const batchEnd = Math.min(nextBatchIndex + 8, TOTAL_FRAMES);
+          if (cancelled || nextBatchIndex >= totalFrames) return;
+          const batchEnd = Math.min(nextBatchIndex + 8, totalFrames);
           for (let i = nextBatchIndex; i < batchEnd; i++) {
             loadFrame(i, false);
           }
           nextBatchIndex = batchEnd;
-          if (nextBatchIndex < TOTAL_FRAMES) {
+          if (nextBatchIndex < totalFrames) {
             bgTimerId = window.setTimeout(scheduleNextBatch, 60);
           }
         };
@@ -574,7 +579,7 @@ export function ScrollWorld() {
             },
           },
           onUpdate: () => {
-            renderFrame(mapProgressToFrame(playhead.progress));
+            renderFrame(mapProgressToFrame(playhead.progress, variant));
             updateEditorialState(playhead.progress);
           },
         });
@@ -586,7 +591,7 @@ export function ScrollWorld() {
         const onVisibilityChange = () => {
           if (document.visibilityState === "visible") {
             syncCanvasSize(false);
-            renderFrame(mapProgressToFrame(playhead.progress));
+            renderFrame(mapProgressToFrame(playhead.progress, variant));
             syncLoopVideos(rawProgressRef.current);
           }
         };
