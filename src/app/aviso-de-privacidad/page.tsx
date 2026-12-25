@@ -21,7 +21,7 @@ export default function AvisoDePrivacidadPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4A438]">
             Cumplimiento y protección de datos
           </p>
-          <h1 className="mt-3 font-serif text-4xl leading-[1.06] tracking-tight sm:text-5xl lg:text-[3.5rem]">
+          <h1 className="mt-3 font-display text-3xl leading-[0.98] font-bold tracking-[-0.03em] sm:text-4xl lg:text-[3rem]">
             Aviso de Privacidad Integral
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#C2CBD6] sm:text-base">
@@ -34,7 +34,7 @@ export default function AvisoDePrivacidadPage() {
       <article className="mx-auto max-w-4xl px-6 py-16 sm:px-8 lg:py-20">
         <div className="space-y-10 rounded-2xl border border-[#0E1520]/10 bg-white p-8 shadow-[0_1px_2px_rgba(7,20,38,0.04)] sm:p-12">
           <section>
-            <h2 className="font-serif text-2xl text-[#0E1520] sm:text-3xl">
+            <h2 className="font-display text-xl leading-[1.05] font-bold tracking-[-0.02em] text-[#0E1520] sm:text-2xl">
               1. Identidad y domicilio del responsable
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#4B5563] sm:text-base">
@@ -52,7 +52,7 @@ export default function AvisoDePrivacidadPage() {
           </section>
 
           <section>
-            <h2 className="font-serif text-2xl text-[#0E1520] sm:text-3xl">
+            <h2 className="font-display text-xl leading-[1.05] font-bold tracking-[-0.02em] text-[#0E1520] sm:text-2xl">
               2. Datos personales que recabamos
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#4B5563] sm:text-base">
@@ -75,7 +75,7 @@ export default function AvisoDePrivacidadPage() {
           </section>
 
           <section>
-            <h2 className="font-serif text-2xl text-[#0E1520] sm:text-3xl">
+            <h2 className="font-display text-xl leading-[1.05] font-bold tracking-[-0.02em] text-[#0E1520] sm:text-2xl">
               3. Finalidades del tratamiento
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#4B5563] sm:text-base">
@@ -104,7 +104,7 @@ export default function AvisoDePrivacidadPage() {
           </section>
 
           <section>
-            <h2 className="font-serif text-2xl text-[#0E1520] sm:text-3xl">
+            <h2 className="font-display text-xl leading-[1.05] font-bold tracking-[-0.02em] text-[#0E1520] sm:text-2xl">
               4. Transferencia de datos personales
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#4B5563] sm:text-base">
@@ -117,7 +117,7 @@ export default function AvisoDePrivacidadPage() {
           </section>
 
           <section>
-            <h2 className="font-serif text-2xl text-[#0E1520] sm:text-3xl">
+            <h2 className="font-display text-xl leading-[1.05] font-bold tracking-[-0.02em] text-[#0E1520] sm:text-2xl">
               5. Medios y procedimiento para ejercer derechos ARCO y revocar el
               consentimiento
             </h2>
@@ -168,7 +168,7 @@ export default function AvisoDePrivacidadPage() {
           </section>
 
           <section>
-            <h2 className="font-serif text-2xl text-[#0E1520] sm:text-3xl">
+            <h2 className="font-display text-xl leading-[1.05] font-bold tracking-[-0.02em] text-[#0E1520] sm:text-2xl">
               6. Uso de cookies y tecnologías de rastreo
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#4B5563] sm:text-base">
@@ -184,7 +184,7 @@ export default function AvisoDePrivacidadPage() {
           </section>
 
           <section>
-            <h2 className="font-serif text-2xl text-[#0E1520] sm:text-3xl">
+            <h2 className="font-display text-xl leading-[1.05] font-bold tracking-[-0.02em] text-[#0E1520] sm:text-2xl">
               7. Cambios al Aviso de Privacidad
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#4B5563] sm:text-base">

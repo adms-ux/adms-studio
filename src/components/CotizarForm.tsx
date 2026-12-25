@@ -14,20 +14,20 @@ import {
 type Modalidad = "rapida" | "ampliado";
 
 const TIPOS_PROYECTO = [
-  "Sitio Scroll-Driven Inmersivo",
-  "Landing High-Ticket",
-  "Sitio Corporativo Multipágina",
-  "Tienda Online Híbrida",
-  "Portafolio de Autor",
+  "Página Web Inmersiva",
+  "Sitio para Negocio",
+  "Tienda Online",
+  "Portafolio Profesional",
   "Evento o Lanzamiento",
+  "Rediseño Completo",
   "Otro",
 ] as const;
 
 const ALCANCES_ESTIMADOS = [
   "Por definir en conjunto",
-  "Landing o micrositio focalizado",
-  "Sitio multipágina completo",
-  "Tienda online o experiencia interactiva a medida",
+  "Página principal o presentación puntual",
+  "Sitio completo con varias secciones",
+  "Tienda online o experiencia a medida",
 ] as const;
 
 export function CotizarForm() {
@@ -131,7 +131,7 @@ export function CotizarForm() {
         <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#071426] text-[#D4A438]">
           <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
         </div>
-        <h2 className="mt-6 font-serif text-3xl tracking-tight text-[#0E1520] sm:text-4xl">
+        <h2 className="mt-6 font-display text-2xl leading-[0.98] font-bold tracking-[-0.03em] text-[#0E1520] sm:text-3xl">
           Solicitud recibida
         </h2>
         <p className="mt-3 max-w-xl text-base leading-relaxed text-[#4B5563]">
@@ -480,12 +480,12 @@ export function CotizarForm() {
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#D4A438]">
             Atención directa
           </p>
-          <h2 className="mt-3 font-serif text-3xl leading-tight">
+          <h2 className="mt-3 font-display text-2xl leading-[1.02] font-bold tracking-[-0.03em]">
             Respuesta directa en tu correo
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-[#C2CBD6]">
-            Cada solicitud llega directamente a nuestro equipo para evaluar
-            viabilidad, propuesta visual y alcance real sin intermediarios.
+            Cada solicitud llega directamente a nuestro equipo para evaluar tu
+            idea, propuesta visual y alcance real sin intermediarios.
           </p>
           <div className="mt-6 border-t border-[#C2CBD6]/15 pt-6">
             <p className="text-xs uppercase tracking-[0.18em] text-[#C2CBD6]/75">

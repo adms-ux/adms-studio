@@ -1,14 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
+import { Syne, Plus_Jakarta_Sans } from "next/font/google";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import "./globals.css";
 
-const instrumentSerif = Instrument_Serif({
+const syne = Syne({
   subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-instrument-serif",
+  weight: ["600", "700", "800"],
+  variable: "--font-syne",
   display: "swap",
 });
 
@@ -34,34 +33,34 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "ADMS Studio — Diseño Web Inmersivo y Scroll-Driven",
+    default: "ADMS Studio — Diseño Web a Medida y Experiencias Digitales",
     template: "%s | ADMS Studio",
   },
   description:
-    "Creamos sitios web cinematográficos, tiendas online y experiencias digitales a medida para marcas y proyectos ambiciosos.",
+    "Diseñamos páginas web fuera de lo común para negocios, tiendas online, eventos y proyectos personales.",
   openGraph: {
     type: "website",
     locale: "es_MX",
     url: siteUrl,
     siteName: "ADMS Studio",
-    title: "ADMS Studio — Diseño Web Inmersivo y Scroll-Driven",
+    title: "ADMS Studio — Diseño Web a Medida y Experiencias Digitales",
     description:
-      "Creamos sitios web cinematográficos, tiendas online y experiencias digitales a medida para marcas y proyectos ambiciosos.",
+      "Diseñamos páginas web fuera de lo común para negocios, tiendas online, eventos y proyectos personales.",
     images: [
       {
         url: ogImageUrl,
         width: 1200,
         height: 630,
         type: "image/jpeg",
-        alt: "ADMS Studio — Diseño Web Inmersivo y Scroll-Driven",
+        alt: "ADMS Studio — Diseño Web a Medida",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "ADMS Studio — Diseño Web Inmersivo y Scroll-Driven",
+    title: "ADMS Studio — Diseño Web a Medida y Experiencias Digitales",
     description:
-      "Creamos sitios web cinematográficos, tiendas online y experiencias digitales a medida para marcas y proyectos ambiciosos.",
+      "Diseñamos páginas web fuera de lo común para negocios, tiendas online, eventos y proyectos personales.",
     images: [ogImageUrl],
   },
 };
@@ -74,7 +73,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${instrumentSerif.variable} ${plusJakartaSans.variable}`}
+      className={`${syne.variable} ${plusJakartaSans.variable}`}
     >
       <body className="min-h-screen bg-[#071426] font-sans text-[#F8F9FA] antialiased">
         <Navbar />

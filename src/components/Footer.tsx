@@ -25,8 +25,8 @@ export function Footer() {
               />
             </Link>
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-[#C2CBD6]">
-              Dirección de arte cinematográfica e ingeniería web para marcas,
-              negocios y proyectos que buscan una presencia digital memorable.
+              Diseñamos páginas web fuera de lo común para negocios, tiendas
+              online, eventos y proyectos personales.
             </p>
           </div>
 
@@ -74,7 +74,7 @@ export function Footer() {
 
         <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-[#C2CBD6]/12 pt-8 text-xs text-[#C2CBD6]/80 sm:flex-row sm:items-center">
           <p>ADMS Studio. Todos los derechos reservados.</p>
-          <p>Diseño web inmersivo e ingeniería a medida.</p>
+          <p>Diseño y desarrollo web a medida.</p>
         </div>
       </div>
     </footer>

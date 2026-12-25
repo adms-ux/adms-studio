@@ -145,7 +145,7 @@ export function Navbar() {
           <Link
             href="/"
             onClick={() => setMenuOpen(false)}
-            className={`font-serif text-4xl tracking-tight transition-colors ${
+            className={`font-display text-3xl leading-[0.98] font-bold tracking-[-0.03em] transition-colors ${
               pathname === "/" ? "text-[#D4A438]" : "text-[#F8F9FA]"
             }`}
           >
@@ -156,7 +156,7 @@ export function Navbar() {
               key={link.href}
               href={link.href}
               onClick={() => setMenuOpen(false)}
-              className={`font-serif text-4xl tracking-tight transition-colors ${
+              className={`font-display text-3xl leading-[0.98] font-bold tracking-[-0.03em] transition-colors ${
                 pathname === link.href ? "text-[#D4A438]" : "text-[#F8F9FA]"
               }`}
             >

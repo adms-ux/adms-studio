@@ -4,98 +4,98 @@ export interface ServicioFormato {
   tipoFormulario: string;
   resumen: string;
   idealPara: string;
-  alcance: string[];
+  beneficios: string[];
 }
 
 export const SERVICIOS_FORMATOS: ServicioFormato[] = [
   {
-    id: "scroll-driven",
-    titulo: "Sitios Scroll-Driven Inmersivos",
-    tipoFormulario: "Sitio Scroll-Driven Inmersivo",
+    id: "paginas-web-inmersivas",
+    titulo: "Páginas Web Inmersivas",
+    tipoFormulario: "Página Web Inmersiva",
     resumen:
-      "Experiencias cinematográficas controladas por el desplazamiento del usuario, con secuencias duales 16:9 para monitor y 9:16 para celular.",
+      "Sitios con identidad visual propia y recorridos interactivos que atrapan la atención desde el primer segundo y hacen que tu marca se recuerde.",
     idealPara:
-      "Marcas insignia, estudios creativos y lanzamientos que buscan diferenciación visual inmediata.",
-    alcance: [
-      "Dirección de arte y storyboard narrativo por escenas",
-      "Producción de secuencias WebP y micro-loops sin corte",
-      "Ingeniería en Canvas optimizada para escritorio y móvil",
-      "Subpáginas editoriales y conversión directa",
+      "Marcas, estudios creativos y negocios que buscan destacar muy por encima de la competencia.",
+    beneficios: [
+      "Diseño original creado desde cero para tu marca",
+      "Experiencia fluida adaptada a celular y computadora",
+      "Narrativa visual clara que guía al visitante a contactarte",
+      "Carga ágil y presentación impecable al compartir en WhatsApp",
     ],
   },
   {
-    id: "landings-high-ticket",
-    titulo: "Landings High-Ticket",
-    tipoFormulario: "Landing High-Ticket",
+    id: "sitios-para-negocios",
+    titulo: "Sitios para Negocios",
+    tipoFormulario: "Sitio para Negocio",
     resumen:
-      "Páginas de aterrizaje de alta claridad comercial diseñadas para presentar ofertas de alto valor con jerarquía editorial y ritmo preciso.",
+      "Páginas completas y claras que explican qué ofreces, transmiten confianza inmediata y convierten visitas en solicitudes reales de clientes.",
     idealPara:
-      "Servicios profesionales, consultoras, desarrollos premium y productos de ticket elevado.",
-    alcance: [
-      "Arquitectura de mensaje orientada a conversión",
-      "Diseño a medida sin plantillas genéricas",
-      "Formularios blindados contra spam con validación real",
-      "Velocidad de carga instantánea y tarjeta Open Graph",
+      "Empresas, consultorios, despachos, restaurantes, hoteles y prestadores de servicios.",
+    beneficios: [
+      "Secciones claras para servicios, trayectoria y contacto directo",
+      "Mensajes directos para que el cliente entienda tu valor rápido",
+      "Formulario confiable directo a tu correo electrónico",
+      "Aviso de privacidad incluido y listo para operar",
     ],
   },
   {
-    id: "corporativos-multipagina",
-    titulo: "Sitios Corporativos Multipágina",
-    tipoFormulario: "Sitio Corporativo Multipágina",
+    id: "tiendas-online",
+    titulo: "Tiendas Online",
+    tipoFormulario: "Tienda Online",
     resumen:
-      "Plataformas institucionales completas con navegación ágil, cabeceras fotográficas dedicadas y estructura preparada para crecer.",
+      "Espacios pensados para mostrar tus productos con estética cuidada y facilitar que tus clientes compren desde su celular sin pasos confusos.",
     idealPara:
-      "Empresas, despachos, firmas de arquitectura y organizaciones con múltiples líneas de servicio.",
-    alcance: [
-      "Sistema de diseño coherente en todas las rutas",
-      "Cabeceras visuales a medida para escritorio y celular",
-      "SEO técnico, metadatos enriquecidos y accesibilidad",
-      "Cumplimiento base de privacidad y cabeceras de seguridad",
+      "Marcas de ropa, accesorios, cosmética, artículos de diseño, alimentos y catálogos en crecimiento.",
+    beneficios: [
+      "Portada atractiva conectada a un catálogo ordenado y fácil de explorar",
+      "Fichas de producto claras con fotografías nítidas",
+      "Proceso de compra simple pensado para visitas desde teléfono",
+      "Base preparada para crecer con nuevas colecciones",
     ],
   },
   {
-    id: "tiendas-online-hibridas",
-    titulo: "Tiendas Online Híbridas",
-    tipoFormulario: "Tienda Online Híbrida",
+    id: "portafolios-profesionales",
+    titulo: "Portafolios Profesionales",
+    tipoFormulario: "Portafolio Profesional",
     resumen:
-      "Comercio electrónico que combina narrativa de marca en portada con un catálogo ágil, limpio y sin fricción al momento de comprar.",
+      "Un escaparate sobrio y elegante donde tu trabajo es el protagonista, pensado para presentar tu trayectoria a clientes y marcas con nivel.",
     idealPara:
-      "Marcas de moda, objetos de diseño, cosmética, gastronomía de autor y ediciones limitadas.",
-    alcance: [
-      "Portada editorial de alto impacto conectada al catálogo",
-      "Fichas de producto rápidas, legibles y responsivas",
-      "Integración de carrito, inventario y pasarelas de pago",
-      "Flujo de compra optimizado para tráfico móvil",
-    ],
-  },
-  {
-    id: "portafolios-de-autor",
-    titulo: "Portafolios de Autor",
-    tipoFormulario: "Portafolio de Autor",
-    resumen:
-      "Escaparates digitales construidos alrededor de tu obra, donde la interfaz se retira para que cada pieza respire con nitidez fotográfica.",
-    idealPara:
-      "Directores creativos, fotógrafos, arquitectos, cineastas, diseñadores industriales y artistas.",
-    alcance: [
-      "Curaduría visual y retículas adaptadas al material",
-      "Galerías de alto rendimiento sin pérdida de nitidez",
-      "Estructura modular para publicar nuevos casos fácilmente",
-      "Contacto directo y presentación lista para clientes globales",
+      "Arquitectos, fotógrafos, diseñadores, artistas, cineastas y consultores independientes.",
+    beneficios: [
+      "Presentación limpia que resalta tus piezas sin distracciones",
+      "Galerías rápidas que se ven nítidas en cualquier pantalla",
+      "Estructura fácil de actualizar con cada proyecto nuevo",
+      "Contacto inmediato para recibir propuestas y colaboraciones",
     ],
   },
   {
     id: "eventos-y-lanzamientos",
-    titulo: "Eventos y Lanzamientos",
+    titulo: "Páginas para Eventos y Lanzamientos",
     tipoFormulario: "Evento o Lanzamiento",
     resumen:
-      "Micrositios memorables creados para presentar un producto, festival, exhibición o conferencia con agenda clara y registro sin fricciones.",
+      "Páginas creadas para presentar un estreno, conferencia, festival o campaña especial con toda la información clave y registro sin fricciones.",
     idealPara:
-      "Lanzamientos de colección, conferencias, festivales culturales y campañas por temporada.",
-    alcance: [
-      "Identidad visual dedicada para la campaña o edición",
-      "Presentación de programa, ponentes o piezas clave",
-      "Registro de asistentes o lista de espera validada",
-      "Tarjeta optimizada para compartir en WhatsApp y redes",
+      "Lanzamientos de marca, conferencias, exposiciones, festivales y eventos privados o culturales.",
+    beneficios: [
+      "Identidad visual dedicada exclusivamente a la fecha o campaña",
+      "Programa, horarios, sede y detalles organizados con claridad",
+      "Formulario de registro, confirmación o lista de espera",
+      "Enlace atractivo y listo para difundir en redes y mensajería",
+    ],
+  },
+  {
+    id: "rediseno-completo",
+    titulo: "Rediseño Completo",
+    tipoFormulario: "Rediseño Completo",
+    resumen:
+      "Transformamos una página web antigua, lenta o confusa en una presencia moderna, rápida en celular y alineada al nivel actual de tu negocio.",
+    idealPara:
+      "Negocios que ya tienen sitio web, pero sienten que ya no representa la calidad de lo que venden.",
+    beneficios: [
+      "Nueva dirección visual más limpia, actual y coherente",
+      "Reorganización de textos y botones para generar más contactos",
+      "Mejora notable en velocidad y lectura desde teléfonos",
+      "Transición ordenada sin perder tu presencia en línea",
     ],
   },
 ];

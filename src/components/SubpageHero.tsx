@@ -40,7 +40,7 @@ export function SubpageHero({
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4A438]">
             {eyebrow}
           </p>
-          <h1 className="mt-3 font-serif text-[2.45rem] leading-[1.04] tracking-tight text-[#F8F9FA] drop-shadow-[0_2px_16px_rgba(7,20,38,0.65)] sm:text-5xl lg:text-[3.85rem]">
+          <h1 className="mt-3 font-display text-[2rem] leading-[0.98] font-bold tracking-[-0.03em] text-[#F8F9FA] drop-shadow-[0_2px_16px_rgba(7,20,38,0.65)] sm:text-4xl lg:text-[3.15rem]">
             {title}
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-[#C2CBD6] drop-shadow-[0_1px_10px_rgba(7,20,38,0.8)] sm:text-base lg:text-lg">

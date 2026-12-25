@@ -17,7 +17,7 @@
   --color-slate-ink: #4B5563;
   --color-gold: #D4A438;
   --font-sans: var(--font-plus-jakarta-sans), system-ui, -apple-system, sans-serif;
-  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-display: var(--font-syne), system-ui, -apple-system, sans-serif;
 }
 
 html {

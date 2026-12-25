@@ -17,6 +17,13 @@ const MOBILE_BREAKPOINT_QUERY = "(max-width: 767px)";
 const HERO_CUTOFF_PROGRESS = 0.002;
 const OUTRO_ACTIVATION_PROGRESS = 0.992;
 
+const ROULETTE_ITEMS = [
+  "NEGOCIOS",
+  "TIENDAS ONLINE",
+  "EVENTOS",
+  "PORTAFOLIOS",
+] as const;
+
 const DARK_CTA_CLASS =
   "inline-flex items-center justify-center gap-3 rounded-[2px] border border-[#F8F9FA]/45 bg-[#071426]/55 px-7 py-3.5 text-[11px] font-medium uppercase tracking-[0.2em] text-[#F8F9FA] backdrop-blur-md transition-colors duration-200 hover:border-[#F8F9FA] hover:bg-[#F8F9FA] hover:text-[#071426] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4A438] sm:px-8 sm:py-4 sm:text-xs";
 
@@ -27,7 +34,7 @@ function buildFrameUrl(variant: "desktop" | "mobile", index: number): string {
 
 /**
  * Maps normalized scroll progress (0..1) into 0-based frame indices (0..143)
- * with 4 editorial reading plateaus so each key scene rests cleanly before moving on:
+ * with 4 editorial reading plateaus so each scene rests cleanly before moving on:
  * - 0.00 - 0.08: Scene 1 rest (frame 1 / index 0)
  * - 0.08 - 0.34: Sequence 1 -> 48 (index 0 -> 47)
  * - 0.34 - 0.44: Scene 2 plateau (frame 48 / index 47)
@@ -45,6 +52,21 @@ function mapProgressToFrame(progress: number): number {
   if (p <= 0.76) return 95;
   if (p <= 0.93) return 95 + ((p - 0.76) / 0.17) * 48;
   return TOTAL_FRAMES - 1;
+}
+
+/**
+ * Maps Scene 2 scroll progress (0.335..0.45) to a stepped vertical roulette index (0..3)
+ * with brief holds on each category so every item lands crisply inside the mask.
+ */
+function computeRouletteIndex(progress: number): number {
+  const t = Math.max(0, Math.min(1, (progress - 0.335) / 0.115));
+  if (t <= 0.18) return 0;
+  if (t < 0.28) return (t - 0.18) / 0.1;
+  if (t <= 0.46) return 1;
+  if (t < 0.56) return 1 + (t - 0.46) / 0.1;
+  if (t <= 0.74) return 2;
+  if (t < 0.84) return 2 + (t - 0.74) / 0.1;
+  return 3;
 }
 
 function computeSceneEnvelope(
@@ -88,115 +110,171 @@ function applySceneStyle(
 }
 
 function FallbackEditorialFlow() {
-  const scenes = [
-    {
-      id: "escena-1",
-      desktopImg: "/media/desktop/keyframe-01.webp",
-      mobileImg: "/media/mobile/keyframe-01.webp",
-      alt: "Retrato editorial retro-futurista con visor blanco reflejando el cielo",
-      isHero: true,
-      align: "md:items-center md:justify-start",
-      title: "Mundos digitales que se recorren",
-      body: "Dirección de arte cinematográfica e ingeniería web para marcas, negocios y proyectos que no quieren parecerse a nadie.",
-      primaryCta: { href: "/cotizar", label: "Cotizar proyecto" },
-    },
-    {
-      id: "escena-2",
-      desktopImg: "/media/desktop/keyframe-02.webp",
-      mobileImg: "/media/mobile/keyframe-02.webp",
-      alt: "Nave retro-futurista blanca y oro surcando el cielo estrellado frente a la luna",
-      isHero: false,
-      align: "md:items-start md:justify-start md:pt-28",
-      title: "Presencia diseñada a otra escala",
-      body: "Creamos sitios web scroll-driven, tiendas online, portafolios y lanzamientos donde cada pantalla cuenta una historia con claridad comercial.",
-    },
-    {
-      id: "escena-3",
-      desktopImg: "/media/desktop/keyframe-03.webp",
-      mobileImg: "/media/mobile/keyframe-03.webp",
-      alt: "Burbuja óptica prismática flotando sobre el cielo azul estrellado",
-      isHero: false,
-      align: "md:items-center md:justify-end",
-      title: "Cada detalle responde a tu marca",
-      body: "Unimos estética editorial, movimiento fluido en monitor y celular, y arquitectura pensada para convertir visitas en clientes.",
-    },
-    {
-      id: "escena-4",
-      desktopImg: "/media/desktop/keyframe-04.webp",
-      mobileImg: "/media/mobile/keyframe-04.webp",
-      alt: "Computador retro-futurista blanco y oro sobre pedestal de piedra travertino",
-      isHero: false,
-      align: "md:items-center md:justify-start",
-      title: "Tu próximo proyecto empieza aquí",
-      body: "Cuéntanos qué estás construyendo y diseñamos una experiencia digital a la altura de tu visión.",
-      primaryCta: { href: "/cotizar", label: "Cotizar proyecto" },
-      secondaryCta: { href: "/servicios", label: "Explorar servicios" },
-    },
-  ];
-
   return (
     <div className="bg-[#071426] text-[#F8F9FA]">
-      {scenes.map((scene) => (
-        <section
-          key={scene.id}
-          className="relative flex min-h-[100lvh] w-full overflow-hidden bg-[#071426]"
-        >
-          <picture className="absolute inset-0 h-full w-full">
-            <source media="(min-width: 768px)" srcSet={scene.desktopImg} />
-            <img
-              src={scene.mobileImg}
-              alt={scene.alt}
-              loading={scene.isHero ? "eager" : "lazy"}
-              decoding={scene.isHero ? "sync" : "async"}
-              className="h-full w-full object-cover object-center"
-            />
-          </picture>
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-b from-[#071426]/75 via-[#071426]/20 to-[#071426]/35 md:bg-gradient-to-r md:from-[#071426]/65 md:via-[#071426]/15 md:to-[#071426]/45"
+      {/* Scene 1 Fallback */}
+      <section className="relative flex min-h-[100lvh] w-full overflow-hidden bg-[#071426]">
+        <picture className="absolute inset-0 h-full w-full">
+          <source
+            media="(min-width: 768px)"
+            srcSet="/media/desktop/keyframe-01.webp"
           />
-          <div
-            className={`relative z-10 mx-auto flex w-full max-w-7xl items-start px-6 pt-24 pb-12 sm:px-8 md:py-24 lg:px-12 ${scene.align}`}
-          >
-            <div className="max-w-md lg:max-w-lg">
-              {scene.isHero ? (
-                <h1 className="font-serif text-[2.5rem] leading-[1.04] tracking-tight text-[#F8F9FA] sm:text-5xl lg:text-6xl">
-                  {scene.title}
-                </h1>
-              ) : (
-                <h2 className="font-serif text-4xl leading-[1.06] tracking-tight text-[#F8F9FA] sm:text-5xl lg:text-6xl">
-                  {scene.title}
-                </h2>
-              )}
-              <p className="mt-4 text-sm leading-relaxed text-[#C2CBD6] sm:text-base lg:text-lg">
-                {scene.body}
-              </p>
-              {(scene.primaryCta || scene.secondaryCta) && (
-                <div className="mt-7 flex flex-wrap items-center gap-6">
-                  {scene.primaryCta && (
-                    <Link href={scene.primaryCta.href} className={DARK_CTA_CLASS}>
-                      <span>{scene.primaryCta.label}</span>
-                      <ArrowUpRight
-                        className="h-3.5 w-3.5 shrink-0"
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                      />
-                    </Link>
-                  )}
-                  {scene.secondaryCta && (
-                    <Link
-                      href={scene.secondaryCta.href}
-                      className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#F8F9FA] underline decoration-[#C2CBD6]/50 underline-offset-4 transition-colors hover:text-[#D4A438] hover:decoration-[#D4A438] sm:text-xs"
-                    >
-                      {scene.secondaryCta.label}
-                    </Link>
-                  )}
-                </div>
-              )}
+          <img
+            src="/media/mobile/keyframe-01.webp"
+            alt="Retrato editorial retro-futurista con visor blanco reflejando el cielo"
+            loading="eager"
+            decoding="sync"
+            className="h-full w-full object-cover object-center"
+          />
+        </picture>
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-[#071426]/75 via-[#071426]/20 to-[#071426]/35 md:bg-gradient-to-r md:from-[#071426]/70 md:via-[#071426]/15 md:to-[#071426]/40"
+        />
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl items-start px-6 pt-24 pb-12 sm:px-8 md:items-center md:py-24 lg:px-12">
+          <div className="max-w-md lg:max-w-lg">
+            <h1 className="font-display text-[1.75rem] leading-[0.98] font-bold tracking-[-0.03em] text-[#F8F9FA] uppercase sm:text-4xl lg:text-[2.85rem]">
+              TU MARCA MERECE UNA WEB INOLVIDABLE
+            </h1>
+            <div
+              aria-hidden="true"
+              className="my-4 h-px w-full max-w-md bg-[#F8F9FA]/25"
+            />
+            <p className="text-sm leading-relaxed text-[#C2CBD6] sm:text-base lg:text-lg">
+              Diseñamos páginas web fuera de lo común para negocios, tiendas,
+              eventos y proyectos personales.
+            </p>
+            <div className="mt-7">
+              <Link href="/cotizar" className={DARK_CTA_CLASS}>
+                <span>Cotizar proyecto</span>
+                <ArrowUpRight
+                  className="h-3.5 w-3.5 shrink-0"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              </Link>
             </div>
           </div>
-        </section>
-      ))}
+        </div>
+      </section>
+
+      {/* Scene 2 Fallback */}
+      <section className="relative flex min-h-[100lvh] w-full overflow-hidden bg-[#071426]">
+        <picture className="absolute inset-0 h-full w-full">
+          <source
+            media="(min-width: 768px)"
+            srcSet="/media/desktop/keyframe-02.webp"
+          />
+          <img
+            src="/media/mobile/keyframe-02.webp"
+            alt="Nave retro-futurista blanca y oro surcando el cielo estrellado frente a la luna"
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover object-center"
+          />
+        </picture>
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-[#071426]/75 via-[#071426]/20 to-[#071426]/35 md:bg-gradient-to-r md:from-[#071426]/65 md:via-transparent md:to-[#071426]/30"
+        />
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl items-start px-6 pt-24 pb-12 sm:px-8 md:pt-28 lg:px-12">
+          <div className="max-w-lg">
+            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#C2CBD6]">
+              PÁGINAS WEB A MEDIDA PARA
+            </p>
+            <h2 className="mt-3 font-display text-3xl leading-[0.98] font-bold tracking-[-0.03em] text-[#F8F9FA] uppercase sm:text-4xl lg:text-5xl">
+              NEGOCIOS, TIENDAS ONLINE, EVENTOS Y PORTAFOLIOS
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-[#C2CBD6] sm:text-base">
+              Sin plantillas repetidas. Construidas desde cero para destacar
+              desde el primer segundo.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Scene 3 Fallback */}
+      <section className="relative flex min-h-[100lvh] w-full overflow-hidden bg-[#071426]">
+        <picture className="absolute inset-0 h-full w-full">
+          <source
+            media="(min-width: 768px)"
+            srcSet="/media/desktop/keyframe-03.webp"
+          />
+          <img
+            src="/media/mobile/keyframe-03.webp"
+            alt="Burbuja óptica prismática flotando sobre el cielo azul estrellado"
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover object-center"
+          />
+        </picture>
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-[#071426]/75 via-[#071426]/20 to-[#071426]/35 md:bg-gradient-to-l md:from-[#071426]/70 md:via-[#071426]/15 md:to-transparent"
+        />
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl items-start px-6 pt-24 pb-12 sm:px-8 md:items-center md:justify-end md:py-24 lg:px-12">
+          <div className="max-w-md md:text-right lg:max-w-lg">
+            <h2 className="font-display text-3xl leading-[0.98] font-bold tracking-[-0.03em] uppercase sm:text-4xl lg:text-5xl">
+              <span className="block text-[#F8F9FA]">DISEÑO QUE SE SIENTE.</span>
+              <span className="mt-1 block text-[#C2CBD6]">
+                PRECISIÓN QUE VENDE.
+              </span>
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-[#C2CBD6] sm:text-base">
+              Rápida en celular, impecable en computadora y pensada para que tus
+              clientes te contacten sin rodeos.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Scene 4 Fallback */}
+      <section className="relative flex min-h-[100lvh] w-full overflow-hidden bg-[#071426]">
+        <picture className="absolute inset-0 h-full w-full">
+          <source
+            media="(min-width: 768px)"
+            srcSet="/media/desktop/keyframe-04.webp"
+          />
+          <img
+            src="/media/mobile/keyframe-04.webp"
+            alt="Computador retro-futurista blanco y oro sobre pedestal de piedra travertino"
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover object-center"
+          />
+        </picture>
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-[#071426]/75 via-[#071426]/20 to-[#071426]/35 md:bg-gradient-to-r md:from-[#071426]/70 md:via-[#071426]/15 md:to-transparent"
+        />
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl items-start px-6 pt-24 pb-12 sm:px-8 md:items-center md:py-24 lg:px-12">
+          <div className="max-w-md border-l-2 border-[#D4A438]/80 pl-5 lg:max-w-lg">
+            <h2 className="font-display text-3xl leading-[0.98] font-bold tracking-[-0.03em] text-[#F8F9FA] uppercase sm:text-4xl lg:text-[2.75rem]">
+              HAGAMOS REALIDAD TU PROYECTO
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-[#C2CBD6] sm:text-base">
+              Cuéntanos qué tienes en mente y te enviamos una propuesta clara
+              directo a tu correo.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-6">
+              <Link href="/cotizar" className={DARK_CTA_CLASS}>
+                <span>Cotizar ahora</span>
+                <ArrowUpRight
+                  className="h-3.5 w-3.5 shrink-0"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              </Link>
+              <Link
+                href="/servicios"
+                className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#F8F9FA] underline decoration-[#C2CBD6]/50 underline-offset-4 transition-colors hover:text-[#D4A438] hover:decoration-[#D4A438] sm:text-xs"
+              >
+                Ver servicios
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
@@ -214,6 +292,7 @@ export function ScrollWorld() {
   const scene2Ref = useRef<HTMLDivElement>(null);
   const scene3Ref = useRef<HTMLDivElement>(null);
   const scene4Ref = useRef<HTMLDivElement>(null);
+  const rouletteTrackRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const rawProgressRef = useRef(0);
 
@@ -439,11 +518,19 @@ export function ScrollWorld() {
             scrollHintRef.current.style.opacity = hintOpacity.toFixed(3);
           }
 
+          // Bottom ultra-thin horizontal progress bar
           if (progressBarRef.current) {
-            progressBarRef.current.style.transform = `scaleY(${Math.max(
-              0.04,
+            progressBarRef.current.style.transform = `scaleX(${Math.max(
+              0,
               Math.min(1, scrubbedProgress)
             ).toFixed(4)})`;
+          }
+
+          // Vertical typography roulette synchronized to Scene 2 reading plateau
+          if (rouletteTrackRef.current) {
+            const rouletteIndex = computeRouletteIndex(scrubbedProgress);
+            const shiftPercent = rouletteIndex * (100 / ROULETTE_ITEMS.length);
+            rouletteTrackRef.current.style.transform = `translate3d(0, -${shiftPercent.toFixed(3)}%, 0)`;
           }
 
           // Editorial blocks synchronized strictly to the 4 reading plateaus
@@ -451,14 +538,14 @@ export function ScrollWorld() {
           const s2 = computeSceneEnvelope(
             scrubbedProgress,
             0.31,
-            0.35,
-            0.435,
-            0.475
+            0.34,
+            0.445,
+            0.48
           );
           const s3 = computeSceneEnvelope(
             scrubbedProgress,
             0.63,
-            0.67,
+            0.665,
             0.755,
             0.79
           );
@@ -643,20 +730,24 @@ export function ScrollWorld() {
           className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#071426]/65 via-transparent to-[#071426]/45 md:bg-gradient-to-b md:from-[#071426]/35 md:via-transparent md:to-[#071426]/35"
         />
 
-        {/* Scene 1 (0%-8% plateau) — El Portal */}
+        {/* Scene 1 (Hero — Architectural anchor with horizon line) */}
         <div
           ref={scene1Ref}
           className="absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col justify-start px-6 pt-20 sm:px-8 md:justify-center md:pt-0 lg:px-12"
         >
-          <div className="max-w-sm md:max-w-[385px] lg:max-w-[420px]">
-            <h1 className="font-serif text-[2.35rem] leading-[1.03] tracking-tight text-[#F8F9FA] drop-shadow-[0_2px_18px_rgba(7,20,38,0.65)] sm:text-5xl lg:text-[4.15rem]">
-              Mundos digitales que se recorren
+          <div className="max-w-sm md:max-w-[400px] lg:max-w-[445px]">
+            <h1 className="font-display text-[1.6rem] leading-[0.98] font-bold tracking-[-0.03em] text-[#F8F9FA] uppercase drop-shadow-[0_2px_18px_rgba(7,20,38,0.65)] sm:text-4xl lg:text-[2.7rem]">
+              TU MARCA MERECE UNA WEB INOLVIDABLE
             </h1>
-            <p className="mt-3.5 text-sm leading-relaxed text-[#F8F9FA]/90 drop-shadow-[0_1px_12px_rgba(7,20,38,0.85)] sm:mt-4 sm:text-base lg:text-[1.05rem]">
-              Dirección de arte cinematográfica e ingeniería web para marcas,
-              negocios y proyectos que no quieren parecerse a nadie.
+            <div
+              aria-hidden="true"
+              className="my-3.5 h-px w-full max-w-md bg-[#F8F9FA]/25 sm:my-4"
+            />
+            <p className="text-[13px] leading-relaxed text-[#F8F9FA]/90 drop-shadow-[0_1px_12px_rgba(7,20,38,0.85)] sm:text-base">
+              Diseñamos páginas web fuera de lo común para negocios, tiendas,
+              eventos y proyectos personales.
             </p>
-            <div className="mt-6 sm:mt-8">
+            <div className="mt-5 sm:mt-7">
               <Link href="/cotizar" className={DARK_CTA_CLASS}>
                 <span>Cotizar proyecto</span>
                 <ArrowUpRight
@@ -669,61 +760,91 @@ export function ScrollWorld() {
           </div>
         </div>
 
-        {/* Scene 2 (34%-44% plateau) — La Órbita */}
+        {/* Scene 2 (La Órbita — Scroll-driven vertical typography roulette) */}
         <div
           ref={scene2Ref}
           style={{ opacity: 0, pointerEvents: "none" }}
           aria-hidden="true"
           className="absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col items-start justify-start px-6 pt-22 sm:px-8 md:pt-28 lg:px-12"
         >
-          <div className="max-w-sm md:max-w-[460px] lg:max-w-[500px]">
-            <h2 className="font-serif text-[2.25rem] leading-[1.04] tracking-tight text-[#F8F9FA] drop-shadow-[0_2px_18px_rgba(7,20,38,0.65)] sm:text-5xl lg:text-[3.85rem]">
-              Presencia diseñada a otra escala
-            </h2>
-            <p className="mt-3.5 text-sm leading-relaxed text-[#F8F9FA]/90 drop-shadow-[0_1px_12px_rgba(7,20,38,0.85)] sm:mt-4 sm:text-base lg:text-[1.05rem]">
-              Creamos sitios web scroll-driven, tiendas online, portafolios y
-              lanzamientos donde cada pantalla cuenta una historia con claridad
-              comercial.
+          <div className="w-full max-w-[360px] sm:max-w-[560px] md:max-w-[640px] lg:max-w-[720px]">
+            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#C2CBD6] drop-shadow-[0_1px_10px_rgba(7,20,38,0.85)]">
+              PÁGINAS WEB A MEDIDA PARA
+            </p>
+
+            {/* Vertical scroll-driven roulette window */}
+            <div
+              aria-label="Negocios, tiendas online, eventos y portafolios"
+              className="mt-2.5 h-[2.25rem] overflow-hidden sm:mt-3 sm:h-[3rem] lg:h-[3.5rem]"
+            >
+              <div
+                ref={rouletteTrackRef}
+                style={{ transform: "translate3d(0, 0%, 0)" }}
+                className="flex flex-col will-change-transform"
+              >
+                {ROULETTE_ITEMS.map((item) => (
+                  <div
+                    key={item}
+                    className="flex h-[2.25rem] shrink-0 items-center overflow-hidden sm:h-[3rem] lg:h-[3.5rem]"
+                  >
+                    <span className="whitespace-nowrap font-display text-[1.4rem] leading-none font-extrabold tracking-[-0.03em] text-[#F8F9FA] uppercase drop-shadow-[0_2px_18px_rgba(7,20,38,0.65)] sm:text-[2.15rem] lg:text-[2.65rem]">
+                      {item}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div
+              aria-hidden="true"
+              className="mt-3 h-px w-16 bg-[#D4A438]/80"
+            />
+            <p className="mt-3.5 max-w-md text-[13px] leading-relaxed text-[#F8F9FA]/90 drop-shadow-[0_1px_12px_rgba(7,20,38,0.85)] sm:text-base">
+              Sin plantillas repetidas. Construidas desde cero para destacar
+              desde el primer segundo.
             </p>
           </div>
         </div>
 
-        {/* Scene 3 (66%-76% plateau) — El Prisma */}
+        {/* Scene 3 (El Prisma — Monumental two-tone manifesto) */}
         <div
           ref={scene3Ref}
           style={{ opacity: 0, pointerEvents: "none" }}
           aria-hidden="true"
           className="absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col items-start justify-start px-6 pt-22 sm:px-8 md:items-end md:justify-center md:pt-0 lg:px-12"
         >
-          <div className="max-w-sm md:max-w-[430px] lg:max-w-[470px]">
-            <h2 className="font-serif text-[2.25rem] leading-[1.04] tracking-tight text-[#F8F9FA] drop-shadow-[0_2px_18px_rgba(7,20,38,0.65)] sm:text-5xl lg:text-[3.85rem]">
-              Cada detalle responde a tu marca
+          <div className="max-w-sm md:max-w-[460px] md:text-right lg:max-w-[520px]">
+            <h2 className="font-display text-[1.8rem] leading-[0.98] font-bold tracking-[-0.03em] uppercase drop-shadow-[0_2px_18px_rgba(7,20,38,0.65)] sm:text-4xl lg:text-[3.1rem]">
+              <span className="block text-[#F8F9FA]">DISEÑO QUE SE SIENTE.</span>
+              <span className="mt-1.5 block text-[#C2CBD6]">
+                PRECISIÓN QUE VENDE.
+              </span>
             </h2>
-            <p className="mt-3.5 text-sm leading-relaxed text-[#F8F9FA]/90 drop-shadow-[0_1px_12px_rgba(7,20,38,0.85)] sm:mt-4 sm:text-base lg:text-[1.05rem]">
-              Unimos estética editorial, movimiento fluido en monitor y celular,
-              y arquitectura pensada para convertir visitas en clientes.
+            <p className="mt-4 text-[13px] leading-relaxed text-[#F8F9FA]/90 drop-shadow-[0_1px_12px_rgba(7,20,38,0.85)] sm:text-base md:ml-auto md:max-w-md">
+              Rápida en celular, impecable en computadora y pensada para que tus
+              clientes te contacten sin rodeos.
             </p>
           </div>
         </div>
 
-        {/* Scene 4 (93%-100% plateau) — El Computador y Cierre */}
+        {/* Scene 4 (El Computador — Closing panel with vertical gold accent bar) */}
         <div
           ref={scene4Ref}
           style={{ opacity: 0, pointerEvents: "none" }}
           aria-hidden="true"
           className="absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col items-start justify-start px-6 pt-20 sm:px-8 md:justify-center md:pt-0 lg:px-12"
         >
-          <div className="max-w-sm md:max-w-[440px] lg:max-w-[480px]">
-            <h2 className="font-serif text-[2.25rem] leading-[1.04] tracking-tight text-[#F8F9FA] drop-shadow-[0_2px_18px_rgba(7,20,38,0.65)] sm:text-5xl lg:text-[3.85rem]">
-              Tu próximo proyecto empieza aquí
+          <div className="max-w-sm border-l-2 border-[#D4A438]/80 pl-5 md:max-w-[430px] lg:max-w-[475px]">
+            <h2 className="font-display text-[1.65rem] leading-[0.98] font-bold tracking-[-0.03em] text-[#F8F9FA] uppercase drop-shadow-[0_2px_18px_rgba(7,20,38,0.65)] sm:text-4xl lg:text-[2.65rem]">
+              HAGAMOS REALIDAD TU PROYECTO
             </h2>
-            <p className="mt-3.5 text-sm leading-relaxed text-[#F8F9FA]/90 drop-shadow-[0_1px_12px_rgba(7,20,38,0.85)] sm:mt-4 sm:text-base lg:text-[1.05rem]">
-              Cuéntanos qué estás construyendo y diseñamos una experiencia
-              digital a la altura de tu visión.
+            <p className="mt-3.5 text-[13px] leading-relaxed text-[#F8F9FA]/90 drop-shadow-[0_1px_12px_rgba(7,20,38,0.85)] sm:mt-4 sm:text-base">
+              Cuéntanos qué tienes en mente y te enviamos una propuesta clara
+              directo a tu correo.
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-6 sm:mt-8">
+            <div className="mt-5 flex flex-wrap items-center gap-5 sm:mt-7 sm:gap-6">
               <Link href="/cotizar" className={DARK_CTA_CLASS}>
-                <span>Cotizar proyecto</span>
+                <span>Cotizar ahora</span>
                 <ArrowUpRight
                   className="h-3.5 w-3.5 shrink-0"
                   strokeWidth={1.75}
@@ -734,7 +855,7 @@ export function ScrollWorld() {
                 href="/servicios"
                 className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#F8F9FA] underline decoration-[#C2CBD6]/55 underline-offset-4 transition-colors hover:text-[#D4A438] hover:decoration-[#D4A438] sm:text-xs"
               >
-                Explorar servicios
+                Ver servicios
               </Link>
             </div>
           </div>
@@ -743,28 +864,28 @@ export function ScrollWorld() {
         {/* Subtle vertical scroll indicator centered at bottom edge (Scene 1) */}
         <div
           ref={scrollHintRef}
-          className="pointer-events-none absolute inset-x-0 bottom-6 z-20 flex flex-col items-center gap-2.5 sm:bottom-8"
+          className="pointer-events-none absolute inset-x-0 bottom-7 z-20 flex flex-col items-center gap-2 sm:bottom-9"
         >
           <span
             aria-hidden="true"
-            className="block h-9 w-px overflow-hidden bg-[#C2CBD6]/25"
+            className="block h-8 w-px overflow-hidden bg-[#C2CBD6]/25"
           >
             <span className="animate-scroll-line block h-full w-full bg-[#D4A438]" />
           </span>
-          <span className="text-[11px] font-medium tracking-[0.22em] text-[#F8F9FA]/85 uppercase drop-shadow-[0_1px_8px_rgba(7,20,38,0.9)]">
-            Desliza para explorar
+          <span className="text-[10px] font-medium tracking-[0.26em] text-[#F8F9FA]/85 uppercase drop-shadow-[0_1px_8px_rgba(7,20,38,0.9)]">
+            Desliza
           </span>
         </div>
 
-        {/* Minimal vertical progress rail (desktop only) */}
+        {/* Ultra-thin horizontal progress bar fixed at bottom edge */}
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed right-6 top-1/2 z-20 hidden h-28 w-px -translate-y-1/2 overflow-hidden bg-[#C2CBD6]/20 md:block"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-[2px] w-full bg-[#F8F9FA]/15"
         >
           <div
             ref={progressBarRef}
-            style={{ transform: "scaleY(0.04)", transformOrigin: "top" }}
-            className="h-full w-full bg-[#D4A438]"
+            style={{ transform: "scaleX(0)", transformOrigin: "left" }}
+            className="h-full w-full bg-[#D4A438] will-change-transform"
           />
         </div>
       </div>

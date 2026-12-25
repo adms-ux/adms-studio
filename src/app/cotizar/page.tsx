@@ -6,7 +6,7 @@ import { CotizarForm } from "@/components/CotizarForm";
 export const metadata: Metadata = {
   title: "Cotizar",
   description:
-    "Solicita una cotización rápida o envía un brief ampliado para tu sitio web inmersivo, tienda online o proyecto digital con ADMS Studio.",
+    "Solicita una cotización rápida o envía los detalles de tu página web, tienda online o proyecto digital con ADMS Studio.",
 };
 
 export default function CotizarPage() {
